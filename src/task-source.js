@@ -8,6 +8,7 @@
  *   GET  {baseUrl}?dueTo=YYYY-MM-DD[&nextActor=assignee]  → { tasks: [{ ticketId, id, title, projectCode, dueDate, status }] }
  *   GET  {baseUrl}[?nextActor=assignee]                    → same shape, all open tasks
  *   POST {baseUrl}/{ref}/time  { minutes, startedAt, endedAt, entryId }
+ *   PATCH {baseUrl}/{ref}      { status: "done" }   when the task is finished for good
  *
  * The token stays in the main process and is never handed to a window.
  */
@@ -22,6 +23,10 @@ const MS_PER_MINUTE = 60 * 1000;
 const MAX_QUEUE_AGE_MS = 30 * 24 * 60 * MS_PER_MINUTE;
 const HTTP_BAD_REQUEST = 400;
 const TASK_VIEWS = ['today', 'board'];
+const DONE_STATUS = 'done';
+/** Queue entries: focus time, or marking the task as done. Entries without kind are time entries. */
+const ENTRY_KIND_TIME = 'time';
+const ENTRY_KIND_DONE = 'done';
 
 function createTaskSource(userDataDir) {
   const configFile = path.join(userDataDir, CONFIG_FILE_NAME);
@@ -103,21 +108,29 @@ function createTaskSource(userDataDir) {
     fs.writeFileSync(queueFile, JSON.stringify(queue, null, 2), 'utf8');
   }
 
+  function requestFor(config, entry) {
+    const taskUrl = `${config.baseUrl}/${encodeURIComponent(entry.ref)}`;
+    if (entry.kind === ENTRY_KIND_DONE) {
+      return request(config, taskUrl, { method: 'PATCH', body: JSON.stringify({ status: DONE_STATUS }) });
+    }
+    return request(config, `${taskUrl}/time`, {
+      method: 'POST',
+      body: JSON.stringify({
+        minutes: entry.minutes,
+        startedAt: entry.startedAt,
+        endedAt: entry.endedAt,
+        entryId: entry.entryId
+      })
+    });
+  }
+
   /** Sends one entry. true = done (sent or rejected for good), false = try again later. */
   async function sendEntry(config, entry) {
     try {
-      const res = await request(config, `${config.baseUrl}/${encodeURIComponent(entry.ref)}/time`, {
-        method: 'POST',
-        body: JSON.stringify({
-          minutes: entry.minutes,
-          startedAt: entry.startedAt,
-          endedAt: entry.endedAt,
-          entryId: entry.entryId
-        })
-      });
+      const res = await requestFor(config, entry);
       if (res.ok) return true;
       if (res.status === HTTP_BAD_REQUEST) {
-        console.error('Zenmode task time rejected:', entry.ref, res.status);
+        console.error('Zenmode task update rejected:', entry.kind || ENTRY_KIND_TIME, entry.ref, res.status);
         return true;
       }
       return false;
@@ -133,8 +146,16 @@ function createTaskSource(userDataDir) {
     try {
       const isExpired = (entry) => Date.now() - Date.parse(entry.endedAt) > MAX_QUEUE_AGE_MS;
       const doneIds = new Set();
+      // Per task in order: if its time could not be sent, marking it done waits too
+      const waitingRefs = new Set();
       for (const entry of readQueue()) {
-        if (isExpired(entry) || (await sendEntry(config, entry))) doneIds.add(entry.entryId);
+        if (isExpired(entry)) {
+          doneIds.add(entry.entryId);
+        } else if (waitingRefs.has(entry.ref) || !(await sendEntry(config, entry))) {
+          waitingRefs.add(entry.ref);
+        } else {
+          doneIds.add(entry.entryId);
+        }
       }
       // Read again: a session may have finished while we were sending
       writeQueue(readQueue().filter((entry) => !doneIds.has(entry.entryId)));
@@ -143,23 +164,33 @@ function createTaskSource(userDataDir) {
     }
   }
 
-  /** Queues the focus time of a finished session and tries to send it right away. */
-  function reportFocusTime({ ref, focusMs, startedAt, endedAt }) {
-    const minutes = Math.round(focusMs / MS_PER_MINUTE);
-    if (!ref || minutes < 1) return;
+  /**
+   * Queues what a finished session sends back: its focus time, and with markDone the task as done.
+   * Sent in that order, so the time is in before the task closes; tries right away.
+   */
+  function reportSessionEnd({ ref, focusMs, startedAt, endedAt, markDone }) {
+    if (!ref) return;
     const queue = readQueue();
-    queue.push({
-      ref,
-      minutes,
-      startedAt: new Date(startedAt).toISOString(),
-      endedAt: new Date(endedAt).toISOString(),
-      entryId: `zenmode-${startedAt}`
-    });
+    const minutes = Math.round(focusMs / MS_PER_MINUTE);
+    const endedAtIso = new Date(endedAt).toISOString();
+    if (minutes >= 1) {
+      queue.push({
+        kind: ENTRY_KIND_TIME,
+        ref,
+        minutes,
+        startedAt: new Date(startedAt).toISOString(),
+        endedAt: endedAtIso,
+        entryId: `zenmode-${startedAt}`
+      });
+    }
+    if (markDone) {
+      queue.push({ kind: ENTRY_KIND_DONE, ref, endedAt: endedAtIso, entryId: `zenmode-done-${startedAt}` });
+    }
     writeQueue(queue);
     void flushQueue();
   }
 
-  return { isConfigured, listTasks, reportFocusTime, flushQueue };
+  return { isConfigured, listTasks, reportSessionEnd, flushQueue };
 }
 
 module.exports = { createTaskSource };

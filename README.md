@@ -7,7 +7,7 @@ Lokaler Fokus-Timer für macOS. Du schreibst auf, woran du gerade arbeitest, und
 - „Bist du noch da?“ nach fünf Minuten ohne Eingabe, sonst automatische Pause
 - Alle 15 Minuten Fokuszeit die Frage, ob du noch an der Aufgabe bist
 - Stundenschlag und Historie aller Aufgaben
-- Optional: Aufgaben aus deinem eigenen Aufgabensystem auswählen und die Fokuszeit dorthin zurückmelden
+- Optional: Aufgaben aus deinem eigenen Aufgabensystem auswählen, die Fokuszeit dorthin zurückmelden und die Aufgabe beim Abschließen gleich mit abhaken
 - Optionale Chrome-Erweiterung (`browser-extension/`): blendet YouTube Shorts aus und sperrt im Arbeitsmodus YouTube, Instagram und TikTok. Sie spricht nur mit der App auf `127.0.0.1`.
 
 Alle Daten bleiben auf deinem Rechner.
@@ -40,6 +40,7 @@ Dein System muss dafür diese Schnittstelle anbieten (eigene Systeme lassen sich
 - `GET {baseUrl}?nextActor={assignee}` für „Board“ (alle offenen)
 - Beide liefern `{ "tasks": [{ "ticketId", "id", "title", "status", "dueDate" }] }`. `status` ist einer von `open`, `planning`, `in_progress`, `waiting`, `deferred` (andere Werte bekommen eine eigene Spalte).
 - `POST {baseUrl}/{ticketId oder id}/time` mit `{ "minutes", "startedAt", "endedAt", "entryId" }`. `entryId` ist pro Sitzung eindeutig, so kann dein System doppelte Meldungen erkennen.
+- `PATCH {baseUrl}/{ticketId oder id}` mit `{ "status": "done" }`, wenn du beim Abschließen „Erledigt, auch im Ticket“ wählst. „Nur Zen beenden“ meldet nur die Zeit, die Aufgabe bleibt offen.
 
 Gezählt wird nur Fokuszeit ohne Pausen, Sitzungen unter einer Minute werden nicht gemeldet. Was nicht gesendet werden konnte, wartet lokal (`task-time-queue.json` im selben Ordner) und geht beim nächsten Start oder Abschluss raus, höchstens 30 Tage lang. Ohne die Datei `task-source.json` bleibt das Start-Fenster wie bisher.
 

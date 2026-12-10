@@ -1440,8 +1440,8 @@ function showCompleteWindow() {
     return;
   }
   completeWindow = new BrowserWindow({
-    width: 400,
-    height: 200,
+    width: 520,
+    height: 270,
     show: false,
     center: true,
     modal: false,
@@ -1730,7 +1730,9 @@ app.whenReady().then(() => {
     return { ok: true };
   });
 
-  ipcMain.handle('task:complete', () => completeCurrentTask());
+  ipcMain.handle('task:complete', (_e, options) =>
+    completeCurrentTask({ markTaskDone: Boolean(options && options.markTaskDone) })
+  );
 
   ipcMain.on('focuscheck:stay', () => {
     closeFocusCheckWindow();
@@ -1739,11 +1741,14 @@ app.whenReady().then(() => {
 
   ipcMain.on('focuscheck:switch', () => {
     closeFocusCheckWindow();
-    completeCurrentTask();
+    completeCurrentTask({ markTaskDone: false });
   });
 
-  /** Beendet die laufende Aufgabe, schreibt sie in die Historie und öffnet den Start für die nächste. */
-  function completeCurrentTask() {
+  /**
+   * Beendet die laufende Aufgabe, schreibt sie in die Historie und öffnet den Start für die nächste.
+   * markTaskDone: die verknüpfte Aufgabe im Aufgabensystem gleich mit abhaken.
+   */
+  function completeCurrentTask({ markTaskDone }) {
     if (!taskStartTime || !currentTitle) {
       closeCompleteWindow();
       return { ok: false };
@@ -1760,13 +1765,20 @@ app.whenReady().then(() => {
       durationMs,
       focusMs,
       taskRef: currentTaskRef,
+      taskMarkedDone: Boolean(currentTaskRef && markTaskDone),
       daddle: currentIsDaddle
     });
     data.currentTask = null;
     saveData(data);
 
     if (currentTaskRef && taskSource) {
-      taskSource.reportFocusTime({ ref: currentTaskRef, focusMs, startedAt: taskStartTime, endedAt });
+      taskSource.reportSessionEnd({
+        ref: currentTaskRef,
+        focusMs,
+        startedAt: taskStartTime,
+        endedAt,
+        markDone: markTaskDone
+      });
     }
 
     currentTitle = '';
@@ -1799,6 +1811,7 @@ app.whenReady().then(() => {
   ipcMain.handle('state:get', () => ({
     hasTask: hasActiveTask(),
     title: currentTitle,
+    taskRef: currentTaskRef,
     startedAt: taskStartTime,
     paused: isPaused,
     elapsed: Math.floor(getTaskElapsedMs() / 1000),

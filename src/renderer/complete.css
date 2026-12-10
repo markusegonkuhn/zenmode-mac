@@ -21,7 +21,7 @@ h1 {
 }
 
 .task {
-  font-size: 14px;
+  font-size: 15px;
   color: #a1a1a6;
   margin: 0 0 20px;
   line-height: 1.4;
@@ -60,4 +60,11 @@ button.secondary {
 
 button.secondary:hover {
   background: #48484a;
+}
+
+.task-hint {
+  font-size: 13px;
+  color: #8e8e93;
+  margin: -12px 0 18px;
+  line-height: 1.4;
 }

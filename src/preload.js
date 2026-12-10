@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('zen', {
   startTask: (payload) => ipcRenderer.invoke('task:start', payload),
-  completeTask: () => ipcRenderer.invoke('task:complete'),
+  completeTask: (options) => ipcRenderer.invoke('task:complete', options),
   cancelComplete: () => ipcRenderer.invoke('task:cancelComplete'),
   pauseTask: () => ipcRenderer.invoke('task:pause'),
   resumeTask: () => ipcRenderer.invoke('task:resume'),
