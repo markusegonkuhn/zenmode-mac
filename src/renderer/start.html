@@ -7,21 +7,36 @@
   <link rel="stylesheet" href="start.css" />
 </head>
 <body>
-  <main class="wrap">
-    <h1>Was machst du als Nächstes?</h1>
-    <p class="hint">Beschreibe kurz deine Aufgabe und starte den Timer.</p>
-    <p class="ext-status" id="extStatus" aria-live="polite"></p>
-    <textarea id="input" rows="4" placeholder="z. B. E-Mails bearbeiten …" autofocus></textarea>
-    <label class="option-row" id="instaOption">
-      <input type="checkbox" id="allowInstagram" />
-      <span>Instagram erlauben (Recherche)</span>
-    </label>
-    <button type="button" class="daddle" id="daddleBtn">Einfach daddeln</button>
-    <div class="actions">
-      <button type="button" class="secondary" id="historyBtn">Historie</button>
-      <button type="button" class="primary" id="startBtn">Starten</button>
+  <main class="wrap" id="wrap">
+    <div class="compose">
+      <h1>Was machst du als Nächstes?</h1>
+      <p class="hint">Beschreibe kurz deine Aufgabe oder wähle eine aus deinen Aufgaben.</p>
+      <p class="ext-status" id="extStatus" aria-live="polite"></p>
+      <textarea id="input" rows="3" placeholder="z. B. E-Mails bearbeiten …" autofocus></textarea>
+      <p class="picked" id="pickedLabel" hidden></p>
+      <label class="option-row" id="instaOption">
+        <input type="checkbox" id="allowInstagram" />
+        <span>Instagram erlauben (Recherche)</span>
+      </label>
+      <button type="button" class="daddle" id="daddleBtn">Einfach daddeln</button>
+      <div class="actions">
+        <button type="button" class="secondary" id="historyBtn">Historie</button>
+        <button type="button" class="primary" id="startBtn">Starten</button>
+      </div>
+      <p class="err" id="err" hidden></p>
     </div>
-    <p class="err" id="err" hidden></p>
+    <section class="task-picker" id="taskPicker" hidden>
+      <div class="picker-head">
+        <span class="picker-title">Aus deinen Aufgaben</span>
+        <div class="picker-tabs" role="tablist">
+          <button type="button" class="tab is-active" data-view="today" role="tab">Heute</button>
+          <button type="button" class="tab" data-view="board" role="tab">Board</button>
+        </div>
+        <input type="search" class="picker-filter" id="taskFilter" placeholder="Filtern …" />
+      </div>
+      <p class="picker-status" id="pickerStatus"></p>
+      <div class="task-view" id="taskView"></div>
+    </section>
   </main>
   <script src="start.js"></script>
 </body>

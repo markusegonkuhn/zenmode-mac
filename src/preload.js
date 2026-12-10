@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('zen', {
   resumeTask: () => ipcRenderer.invoke('task:resume'),
   getState: () => ipcRenderer.invoke('state:get'),
   getExtensionStatus: () => ipcRenderer.invoke('extension:status'),
+  tasksAvailable: () => ipcRenderer.invoke('tasks:available'),
+  listTasks: (view) => ipcRenderer.invoke('tasks:list', view),
   getHistory: () => ipcRenderer.invoke('history:get'),
   openHistory: () => ipcRenderer.invoke('history:open'),
   closeHistoryWindow: () => ipcRenderer.invoke('history:close'),

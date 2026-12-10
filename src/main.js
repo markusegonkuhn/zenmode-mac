@@ -10,6 +10,7 @@ const {
   powerMonitor
 } = require('electron');
 const http = require('http');
+const { createTaskSource } = require('./task-source');
 const path = require('path');
 const fs = require('fs');
 
@@ -24,6 +25,11 @@ const PRESENCE_TIMEOUT_MS = 60 * 1000;
 const IDLE_CHECK_INTERVAL_MS = 15 * 1000;
 /** Fokuszeit, nach der kurz gefragt wird: „Noch an dieser Aufgabe?“ (Pausen zählen nicht mit). */
 const FOCUS_CHECK_INTERVAL_MS = 15 * 60 * 1000;
+
+/** Start-Fenster: mit Aufgabensystem breit (Eingabe links, Aufgaben rechts), sonst kompakt. */
+const START_WINDOW_WITH_TASKS = { width: 1280, height: 800 };
+const START_WINDOW_PLAIN = { width: 480, height: 560 };
+const START_WINDOW_MAX_SCREEN_SHARE = 0.9;
 
 const DATA_FILE = () => path.join(app.getPath('userData'), 'zenmode-data.json');
 
@@ -44,6 +50,10 @@ let taskStartTime = null;
 let currentTitle = '';
 /** True = Daddel-Aufgabe: Erweiterung blockiert nur Shorts. False = Arbeitsmodus: YouTube/Instagram/TikTok komplett. */
 let currentIsDaddle = false;
+/** Aufgabe im externen Aufgabensystem (z. B. Ticket-Id), an die die Fokuszeit geht; null = freie Aufgabe. */
+let currentTaskRef = null;
+/** @type {ReturnType<typeof createTaskSource> | null} */
+let taskSource = null;
 /** True = Instagram ist in dieser Session erlaubt (z. B. für Instaforschung). */
 let currentAllowInstagram = false;
 let tray = null;
@@ -111,6 +121,7 @@ function persistCurrentTask() {
   data.currentTask = {
     title: currentTitle,
     startedAt: taskStartTime,
+    taskRef: currentTaskRef,
     isDaddle: currentIsDaddle,
     allowInstagram: currentAllowInstagram,
     paused: isPaused,
@@ -1356,8 +1367,9 @@ function showStartWindow() {
   const displays = screen.getAllDisplays();
   for (const d of displays) {
     const wa = d.workArea;
-    const w = 420;
-    const h = 430;
+    const size = taskSource && taskSource.isConfigured() ? START_WINDOW_WITH_TASKS : START_WINDOW_PLAIN;
+    const w = Math.min(size.width, Math.round(wa.width * START_WINDOW_MAX_SCREEN_SHARE));
+    const h = Math.min(size.height, Math.round(wa.height * START_WINDOW_MAX_SCREEN_SHARE));
     const x = Math.round(wa.x + (wa.width - w) / 2);
     const y = Math.round(wa.y + (wa.height - h) / 2);
     const win = new BrowserWindow({
@@ -1528,6 +1540,7 @@ function resumeTaskFromDisk() {
   if (data.currentTask && data.currentTask.title && data.currentTask.startedAt) {
     currentTitle = data.currentTask.title;
     taskStartTime = data.currentTask.startedAt;
+    currentTaskRef = data.currentTask.taskRef || null;
     currentIsDaddle = data.currentTask.isDaddle === true;
     currentAllowInstagram = data.currentTask.allowInstagram === true;
     pausedAccumulatedMs = Number(data.currentTask.pausedAccumulatedMs) || 0;
@@ -1607,6 +1620,8 @@ function installApplicationMenu() {
 }
 
 app.whenReady().then(() => {
+  taskSource = createTaskSource(app.getPath('userData'));
+  void taskSource.flushQueue();
   installApplicationMenu();
   startStateHttpServer();
   migrateLaunchAtLogin();
@@ -1668,12 +1683,14 @@ app.whenReady().then(() => {
   ipcMain.handle('task:start', (_e, payload) => {
     let t = '';
     let isDaddle = false;
+    let taskRef = null;
     if (typeof payload === 'string') {
       t = payload.trim();
     } else if (payload && typeof payload === 'object') {
       t = String(payload.title || '').trim();
       isDaddle = Boolean(payload.daddle);
       currentAllowInstagram = Boolean(payload.allowInstagram);
+      taskRef = typeof payload.taskRef === 'string' && payload.taskRef.trim() ? payload.taskRef.trim() : null;
     }
     if (t === DADDLE_TASK_TITLE) {
       isDaddle = true;
@@ -1687,11 +1704,13 @@ app.whenReady().then(() => {
 
     currentTitle = t;
     currentIsDaddle = isDaddle;
+    currentTaskRef = isDaddle ? null : taskRef;
     taskStartTime = Date.now();
     const data = loadData();
     data.currentTask = {
       title: t,
       startedAt: taskStartTime,
+      taskRef: currentTaskRef,
       isDaddle: currentIsDaddle,
       allowInstagram: currentAllowInstagram,
       paused: false,
@@ -1731,6 +1750,7 @@ app.whenReady().then(() => {
     }
     const endedAt = Date.now();
     const durationMs = endedAt - taskStartTime;
+    const focusMs = getTaskElapsedMs();
     const data = loadData();
     data.history = data.history || [];
     data.history.unshift({
@@ -1738,14 +1758,21 @@ app.whenReady().then(() => {
       startedAt: taskStartTime,
       endedAt,
       durationMs,
+      focusMs,
+      taskRef: currentTaskRef,
       daddle: currentIsDaddle
     });
     data.currentTask = null;
     saveData(data);
 
+    if (currentTaskRef && taskSource) {
+      taskSource.reportFocusTime({ ref: currentTaskRef, focusMs, startedAt: taskStartTime, endedAt });
+    }
+
     currentTitle = '';
     currentIsDaddle = false;
     currentAllowInstagram = false;
+    currentTaskRef = null;
     taskStartTime = null;
     nextFocusCheckElapsedMs = null;
     closeFocusCheckWindow();
@@ -1780,6 +1807,11 @@ app.whenReady().then(() => {
   }));
 
   ipcMain.handle('extension:status', () => getExtensionStatusPayload());
+
+  ipcMain.handle('tasks:available', () => Boolean(taskSource && taskSource.isConfigured()));
+  ipcMain.handle('tasks:list', (_e, view) =>
+    taskSource ? taskSource.listTasks(String(view)) : { ok: false, error: 'not_configured' }
+  );
 
   ipcMain.handle('history:get', () => {
     const data = loadData();
