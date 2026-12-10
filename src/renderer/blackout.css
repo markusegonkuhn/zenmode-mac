@@ -1,0 +1,86 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: #000;
+}
+
+body.idle {
+  cursor: pointer;
+}
+
+body.paused {
+  cursor: default;
+}
+
+.pause-layer {
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+  color: #f5f5f7;
+}
+
+body.paused .pause-layer {
+  display: flex;
+}
+
+.pause-label {
+  margin: 0;
+  font-size: clamp(22px, 4vw, 40px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ff9f0a;
+}
+
+.pause-time {
+  margin: 16px 0 0;
+  font-size: clamp(40px, 8vw, 88px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #64d2ff;
+}
+
+.pause-title {
+  margin: 20px 0 0;
+  font-size: clamp(16px, 2.5vw, 24px);
+  font-weight: 500;
+  opacity: 0.9;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pause-btn {
+  margin-top: 32px;
+  padding: 12px 32px;
+  border: none;
+  border-radius: 10px;
+  background: #a8e063;
+  color: #0a0a0c;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.pause-btn:hover {
+  background: #b8f073;
+}

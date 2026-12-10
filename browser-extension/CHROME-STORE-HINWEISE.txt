@@ -1,0 +1,21 @@
+Zenmode – Chrome Web Store Upload
+===================================
+
+ZIP erstellen (im Projektroot, Icons + ZIP in einem Schritt):
+  npm run extension:package
+
+Nur ZIP (wenn icons schon da):
+  npm run extension:zip
+
+Die Datei liegt dann unter:
+  release/zenmode-chrome-extension.zip
+  → genau diese Datei im Developer Dashboard hochladen.
+
+Vor dem Upload im Google-Formular noch eintragen:
+- Datenschutzerklärung: öffentliche HTTPS-URL (z. B. GitHub Pages, eigene Seite).
+  Kurz erklären: localhost nur für Verbindung zur Zenmode-App auf dem Rechner,
+  keine Daten an externe Server durch die Erweiterung.
+- Entwicklerprofil: z. B. „Markus Egon Kuhn“ oder „Zenmode“.
+- Beschreibung: dass die Erweiterung die Desktop-App „Zenmode“ (Mac) ergänzt.
+
+Icons werden per „npm run extension:icons“ erzeugt (Ordner icons/).

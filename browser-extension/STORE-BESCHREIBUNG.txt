@@ -1,0 +1,24 @@
+=== Kurzbeschreibung (Chrome Web Store, ~1 Zeile) ===
+Begleiter zur Zenmode-App (Mac): YouTube Shorts dauerhaft eindämmen; mit der Desktop-App zusätzlich Fokus-Modi und Sperre für YouTube/Instagram/TikTok im Arbeitsmodus.
+
+
+=== Ausführliche Beschreibung (großes Textfeld) ===
+Zenmode im Browser ist die Ergänzung zur gleichnamigen Fokus-App für macOS von Markus Egon Kuhn.
+
+Die Desktop-App startet eine lokale Verbindung auf deinem Rechner. Diese Erweiterung fragt ab, ob gerade eine Fokusaufgabe läuft, und passt sich an:
+
+• Einfach daddeln: YouTube Shorts werden eingeschränkt, du kannst sonst normal surfen.
+• Arbeitsmodus: YouTube, Instagram und TikTok sind während der Aufgabe gesperrt – damit du bei der Arbeit bleibst.
+
+Ohne die Zenmode-App bleibt der YouTube-Kurzvideo-Schutz (Shorts-Weiterleitung, Shorts-Regale auf Start/Feed ausgeblendet) aktiv. Instagram/TikTok-Sperre und Arbeitsmodus nutzen die Verbindung zur App auf localhost.
+
+Es werden keine persönlichen Daten an Server gesendet. Die Kommunikation läuft nur zwischen Browser und der App auf localhost.
+
+
+=== Hinweise für das Entwickler-Dashboard ===
+• Datenschutz: eigene URL mit kurzer Erklärung zu localhost / keine Cloud.
+• Website: Link zu Zenmode-Infos oder Repository, falls vorhanden.
+• Grafik 640×400 px (z. B. kleines Promo-Bild): store-assets/promo-640x400.png erzeugen mit: npm run extension:promo
+  (wird nicht ins Erweiterungs-ZIP gepackt, nur im Store hochladen.)
+• Händlersymbol 128×128 px (Entwicklerkonto / Verifizierung): store-assets/haendler-128x128.png
+  wird mit npm run extension:icons mit erzeugt (identisches Motiv wie das Erweiterungs-Icon in 128 px).

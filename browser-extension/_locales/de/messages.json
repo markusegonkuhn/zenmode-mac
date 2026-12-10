@@ -1,0 +1,55 @@
+{
+  "blockedBadge": {
+    "message": "Zenmode"
+  },
+  "blockedBack": {
+    "message": "Zurück"
+  },
+  "blockedSocialTitle": {
+    "message": "Zenmode – Fokus"
+  },
+  "blockedSocialHeadline": {
+    "message": "Im Fokus nicht verfügbar"
+  },
+  "blockedSocialCopy": {
+    "message": "Du arbeitest gerade im Arbeitsmodus. YouTube, Instagram und TikTok sind dafür gesperrt. Mit „Einfach daddeln“ startest du einen lockeren Modus ohne diesen kompletten Block."
+  },
+  "blockedShortsTitle": {
+    "message": "Zenmode – Kurzvideo-Schutz"
+  },
+  "blockedShortsHeadline": {
+    "message": "YouTube Shorts eingeschränkt"
+  },
+  "blockedShortsCopy": {
+    "message": "Die Zenmode-Erweiterung sperrt YouTube Shorts hier – auch ohne laufende Desktop-App. Über „Zurück“ geht es zum normalen YouTube."
+  },
+  "workPassQuestion": {
+    "message": "Ist das ein arbeitsbezogener Kontext?"
+  },
+  "workPassStart": {
+    "message": "Ja, für die Arbeit"
+  },
+  "workPassReasonLabel": {
+    "message": "Wofür brauchst du die Seite gerade?"
+  },
+  "workPassReasonPlaceholder": {
+    "message": "z. B. Kommentare beantworten"
+  },
+  "workPassScope": {
+    "message": "Gilt nur in diesem Tab für $1 und höchstens $2 Minuten. Danach greift die Sperre wieder.",
+    "description": "$1 = site, e.g. instagram.com; $2 = duration in minutes"
+  },
+  "workPassCancel": {
+    "message": "Abbrechen"
+  },
+  "workPassConfirm": {
+    "message": "Einmal freigeben"
+  },
+  "workPassError": {
+    "message": "Die Freigabe hat nicht geklappt. Lade die Seite neu und versuch es noch mal."
+  },
+  "workPassStats": {
+    "message": "Freigaben in den letzten 7 Tagen: $1",
+    "description": "$1 = number of work passes granted"
+  }
+}

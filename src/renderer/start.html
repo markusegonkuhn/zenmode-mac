@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neue Aufgabe</title>
+  <link rel="stylesheet" href="start.css" />
+</head>
+<body>
+  <main class="wrap">
+    <h1>Was machst du als Nächstes?</h1>
+    <p class="hint">Beschreibe kurz deine Aufgabe und starte den Timer.</p>
+    <p class="ext-status" id="extStatus" aria-live="polite"></p>
+    <textarea id="input" rows="4" placeholder="z. B. E-Mails bearbeiten …" autofocus></textarea>
+    <label class="option-row" id="instaOption">
+      <input type="checkbox" id="allowInstagram" />
+      <span>Instagram erlauben (Recherche)</span>
+    </label>
+    <button type="button" class="daddle" id="daddleBtn">Einfach daddeln</button>
+    <div class="actions">
+      <button type="button" class="secondary" id="historyBtn">Historie</button>
+      <button type="button" class="primary" id="startBtn">Starten</button>
+    </div>
+    <p class="err" id="err" hidden></p>
+  </main>
+  <script src="start.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zenmode</title>
+  <link rel="stylesheet" href="blocked.css" />
+</head>
+<body>
+  <main class="card">
+    <div class="badge" data-i18n="blockedBadge"></div>
+    <h1 id="headline"></h1>
+    <p id="copy"></p>
+    <a id="link" href="#" data-i18n="blockedBack"></a>
+
+    <section id="work-pass" class="work-pass" hidden>
+      <p class="work-pass-question" data-i18n="workPassQuestion"></p>
+      <button id="work-pass-start" type="button" class="btn-outline" data-i18n="workPassStart"></button>
+
+      <form id="work-pass-form" class="work-pass-form" hidden>
+        <label for="work-pass-reason" class="work-pass-label" data-i18n="workPassReasonLabel"></label>
+        <input
+          id="work-pass-reason"
+          class="work-pass-input"
+          type="text"
+          maxlength="200"
+          autocomplete="off"
+          data-i18n-placeholder="workPassReasonPlaceholder"
+        />
+        <p id="work-pass-scope" class="work-pass-hint"></p>
+        <div class="work-pass-actions">
+          <button id="work-pass-cancel" type="button" class="btn-ghost" data-i18n="workPassCancel"></button>
+          <button id="work-pass-confirm" type="submit" class="btn-primary" disabled data-i18n="workPassConfirm"></button>
+        </div>
+        <p id="work-pass-error" class="work-pass-error" hidden data-i18n="workPassError"></p>
+      </form>
+
+      <p id="work-pass-stats" class="work-pass-hint work-pass-stats"></p>
+    </section>
+  </main>
+  <script src="work-pass-messages.js"></script>
+  <script src="blocked.js"></script>
+</body>
+</html>

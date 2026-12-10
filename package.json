@@ -1,0 +1,48 @@
+{
+  "name": "zenmode-mac",
+  "version": "1.0.0",
+  "description": "Lokaler Fokus-Timer mit Aufgaben und Historie",
+  "main": "src/main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "nodemon --watch src --watch assets --ext js,html,css --delay 200ms --exec \"electron .\"",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "extension:icons": "node scripts/generate-extension-icons.js",
+    "extension:promo": "node scripts/generate-store-tile-640x400.js",
+    "extension:zip": "node scripts/package-chrome-extension.js",
+    "extension:package": "node scripts/generate-extension-icons.js && node scripts/package-chrome-extension.js"
+  },
+  "build": {
+    "appId": "dev.zenmode.app",
+    "productName": "Zenmode",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg",
+        "dir"
+      ]
+    },
+    "directories": {
+      "output": "release"
+    },
+    "extraResources": [
+      {
+        "from": "browser-extension",
+        "to": "browser-extension"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "nodemon": "^3.1.9",
+    "pngjs": "^7.0.0"
+  }
+}

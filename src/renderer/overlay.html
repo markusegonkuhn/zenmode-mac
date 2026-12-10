@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Timer</title>
+  <link rel="stylesheet" href="overlay.css" />
+</head>
+<body>
+  <div class="bar" id="bar" title="Ziehen zum Verschieben (Position wird gespeichert)">
+    <button type="button" class="zen-btn" id="zenBtn" title="Zen: Rest des Bildschirms schwärzen">Zen</button>
+    <button type="button" class="pause-btn" id="pauseBtn" title="Pause: Timer stoppen, alle Bildschirme schwärzen">Pause</button>
+    <div class="bar-main" id="barMain" title="Zeit und Aufgabe">
+      <div class="bar-line">
+        <span class="time" id="time">0:00</span>
+        <span class="title" id="title">—</span>
+      </div>
+    </div>
+    <button type="button" class="center-btn" id="centerBtn" title="Leiste oben mittig auf diesem Monitor" aria-label="Zentrieren">
+      <svg class="center-btn-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.5" />
+        <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
+    <button type="button" class="done-btn" id="doneBtn" title="Aufgabe abschließen">Fertig</button>
+  </div>
+  <script src="overlay.js"></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  cursor: default;
+  user-select: none;
+}
+
+.bar {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  height: 100%;
+  border-radius: 10px;
+  background: rgba(28, 28, 32, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+  color: #f5f5f7;
+  transition: background 0.15s ease, transform 0.12s ease;
+  overflow: hidden;
+  -webkit-app-region: drag;
+}
+
+.bar:hover {
+  background: rgba(44, 44, 50, 0.95);
+}
+
+.zen-btn:active,
+.pause-btn:active,
+.center-btn:active,
+.done-btn:active {
+  transform: scale(0.98);
+}
+
+.bar.is-paused {
+  border-color: rgba(255, 159, 10, 0.45);
+}
+
+.bar.is-paused .time {
+  color: #ff9f0a;
+}
+
+.zen-btn {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 10px;
+  border: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.2);
+  color: #ffd60a;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  -webkit-app-region: no-drag;
+}
+
+.zen-btn:hover {
+  background: rgba(255, 214, 10, 0.12);
+}
+
+.zen-btn.on {
+  background: rgba(255, 214, 10, 0.2);
+  color: #ffea80;
+}
+
+.pause-btn {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 9px;
+  border: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.2);
+  color: #ff9f0a;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  -webkit-app-region: no-drag;
+}
+
+.pause-btn:hover {
+  background: rgba(255, 159, 10, 0.14);
+}
+
+.pause-btn.on {
+  background: rgba(255, 159, 10, 0.22);
+  color: #ffc46a;
+}
+
+.center-btn {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 7px;
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.2);
+  color: #98989d;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-app-region: no-drag;
+}
+
+.center-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #d1d1d6;
+}
+
+.center-btn-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.bar-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px 0 10px;
+  cursor: default;
+}
+
+.bar-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 14px;
+  color: #64d2ff;
+  flex-shrink: 0;
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.95;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.done-btn {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 12px;
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.2);
+  color: #a8e063;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  -webkit-app-region: no-drag;
+}
+
+.done-btn:hover {
+  background: rgba(168, 224, 99, 0.14);
+}
